@@ -25,13 +25,17 @@ jobs:
             -project WatchHello.xcodeproj \
             -scheme WatchHello \
             -configuration Release \
-            -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+
+      - name: Verify Watch App Platform
+        run: |
+          plutil -p build/Build/Products/Release-iphoneos/WatchHello.app/Watch/WatchHelloWatch.app/Info.plist
+          vtool -show-build build/Build/Products/Release-iphoneos/WatchHello.app/Watch/WatchHelloWatch.app/WatchHelloWatch
 
       - name: Package IPA
         run: |

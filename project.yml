@@ -10,6 +10,7 @@ targets:
       - WatchHello
     settings:
       base:
+        SDKROOT: iphoneos
         PRODUCT_BUNDLE_IDENTIFIER: com.teste.watchhello
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: WatchHello
@@ -26,6 +27,8 @@ targets:
       - WatchHelloWatch
     settings:
       base:
+        SDKROOT: watchos
+        TARGETED_DEVICE_FAMILY: "4"
         PRODUCT_BUNDLE_IDENTIFIER: com.teste.watchhello.watchkitapp
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: WatchHello
