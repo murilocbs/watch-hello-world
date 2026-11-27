@@ -1,0 +1,10 @@
+.gradle/
+build/
+*/build/
+local.properties
+artifact-out/
+.idea/
+*.iml
+WatchHello.xcodeproj/
+Payload/
+WatchHello.ipa

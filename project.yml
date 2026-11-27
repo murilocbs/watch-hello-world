@@ -17,12 +17,14 @@ targets:
         SDKROOT: iphoneos
         PRODUCT_BUNDLE_IDENTIFIER: com.teste.watchhello
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: WatchHello
+        INFOPLIST_KEY_CFBundleDisplayName: ProntuarioVoice
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
     dependencies:
       - target: WatchHelloWatch
         embed: true
+      - framework: shared/build/XCFrameworks/release/Shared.xcframework
+        embed: false
   WatchHelloWatch:
     type: application
     platform: watchOS
@@ -35,6 +37,11 @@ targets:
         TARGETED_DEVICE_FAMILY: "4"
         PRODUCT_BUNDLE_IDENTIFIER: com.teste.watchhello.watchkitapp
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: WatchHello
+        INFOPLIST_KEY_CFBundleDisplayName: ProntuarioVoice
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.teste.watchhello
         INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Necessário para gravar o áudio da consulta médica."
+        INFOPLIST_KEY_UIBackgroundModes: audio
+    dependencies:
+      - framework: shared/build/XCFrameworks/release/Shared.xcframework
+        embed: false
