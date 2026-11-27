@@ -5,7 +5,9 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +26,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.MedicalServices
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Sync
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,13 +61,14 @@ import com.prontuario.watch.shared.WatchScreenState
 import com.prontuario.watch.shared.WatchUiState
 import com.prontuario.watch.shared.formatDurationMmSs
 
-private val BgDark = Color(0xFF0A0F14)
-private val CardDark = Color(0xFF161F28)
-private val EmeraldAccent = Color(0xFF00E5A3)
-private val RecordRed = Color(0xFFFF4D5A)
-private val OfflineAmber = Color(0xFFFFB020)
-private val TextPrimary = Color(0xFFF3F7FA)
-private val TextMuted = Color(0xFF8C9BA8)
+private val ClinicalBg = Color(0xFF070D12)
+private val ClinicalSurface = Color(0xFF0F1B24)
+private val ClinicalBorder = Color(0xFF1D3140)
+private val ClinicalTeal = Color(0xFF00D2B8)
+private val ClinicalRed = Color(0xFFF43F5E)
+private val ClinicalAmber = Color(0xFFF59E0B)
+private val ClinicalTextPrimary = Color(0xFFF1F5F9)
+private val ClinicalTextMuted = Color(0xFF94A3B8)
 
 @Composable
 fun WearMainScreen(
@@ -82,7 +87,7 @@ fun WearMainScreen(
         Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .background(BgDark),
+                .background(ClinicalBg),
             timeText = {
                 if (state.screen == WatchScreenState.STANDBY) {
                     TimeText()
@@ -125,58 +130,75 @@ private fun StandbyScreen(
     onToggleOfflineSim: () -> Unit
 ) {
     val isConnected = state.connection == ConnectionStatus.CONNECTED
-    val dotColor = if (isConnected) EmeraldAccent else OfflineAmber
-    val statusLabel = if (isConnected) "Conectado" else "Offline"
+    val statusColor = if (isConnected) ClinicalTeal else ClinicalAmber
+    val statusLabel = if (isConnected) "Online" else "Offline"
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 22.dp),
+            .padding(horizontal = 18.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .background(CardDark)
+                .clip(RoundedCornerShape(14.dp))
+                .background(ClinicalSurface)
+                .border(1.dp, ClinicalBorder, RoundedCornerShape(14.dp))
                 .clickable { onToggleOfflineSim() }
                 .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Icon(
+                imageVector = Icons.Rounded.MedicalServices,
+                contentDescription = null,
+                tint = ClinicalTeal,
+                modifier = Modifier.size(11.dp)
+            )
+            Spacer(modifier = Modifier.width(5.dp))
             Box(
                 modifier = Modifier
-                    .size(7.dp)
+                    .size(6.dp)
                     .clip(CircleShape)
-                    .background(dotColor)
+                    .background(statusColor)
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(5.dp))
             Text(
                 text = statusLabel,
-                color = TextPrimary,
+                color = ClinicalTextPrimary,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium
             )
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Button(
-                onClick = onStartClick,
-                modifier = Modifier.size(76.dp),
-                colors = ButtonDefaults.buttonColors(
-                    backgroundColor = EmeraldAccent,
-                    contentColor = BgDark
-                )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(84.dp)
+                    .clip(CircleShape)
+                    .background(ClinicalTeal.copy(alpha = 0.12f))
+                    .border(1.dp, ClinicalTeal.copy(alpha = 0.35f), CircleShape)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Mic,
-                    contentDescription = "Iniciar Gravação",
-                    modifier = Modifier.size(34.dp)
-                )
+                Button(
+                    onClick = onStartClick,
+                    modifier = Modifier.size(68.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = ClinicalTeal,
+                        contentColor = ClinicalBg
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Mic,
+                        contentDescription = "Iniciar Consulta",
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Iniciar Gravação",
-                color = TextPrimary,
+                text = "Iniciar Consulta",
+                color = ClinicalTextPrimary,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -186,29 +208,30 @@ private fun StandbyScreen(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
-                    .background(OfflineAmber.copy(alpha = 0.2f))
+                    .background(ClinicalAmber.copy(alpha = 0.16f))
+                    .border(1.dp, ClinicalAmber.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
                     .clickable { onOpenQueue() }
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Sync,
                     contentDescription = "Fila",
-                    tint = OfflineAmber,
-                    modifier = Modifier.size(13.dp)
+                    tint = ClinicalAmber,
+                    modifier = Modifier.size(12.dp)
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = "${state.pendingItems.size} na fila",
-                    color = OfflineAmber,
+                    color = ClinicalAmber,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             }
         } else {
             Text(
-                text = state.lastStatusMessage ?: "Pronto para consulta",
-                color = TextMuted,
+                text = state.lastStatusMessage ?: "Prontuário Voice",
+                color = ClinicalTextMuted,
                 fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -227,7 +250,7 @@ private fun RecordingScreen(
         initialValue = 0.85f,
         targetValue = 1.25f,
         animationSpec = infiniteRepeatable(
-            animation = tween(650),
+            animation = tween(700),
             repeatMode = RepeatMode.Reverse
         ),
         label = "dot_scale"
@@ -236,46 +259,56 @@ private fun RecordingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 18.dp),
+            .padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(ClinicalRed.copy(alpha = 0.14f))
+                .border(1.dp, ClinicalRed.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
                 modifier = Modifier
-                    .size(9.dp)
+                    .size(7.dp)
                     .scale(scale)
                     .clip(CircleShape)
-                    .background(RecordRed)
+                    .background(ClinicalRed)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "GRAVANDO",
-                color = RecordRed,
-                fontSize = 11.sp,
+                text = "EM CONSULTA",
+                color = ClinicalRed,
+                fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
+                letterSpacing = 0.8.sp
             )
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = formatDurationMmSs(state.elapsedSeconds),
-                color = TextPrimary,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Bold
+                style = TextStyle(
+                    color = ClinicalTextPrimary,
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum"
+                )
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             AudioLevelBars(level = state.audioLevel)
         }
 
         Button(
             onClick = onRequestStop,
             modifier = Modifier
-                .fillMaxWidth(0.75f)
+                .fillMaxWidth(0.76f)
                 .height(42.dp),
             colors = ButtonDefaults.buttonColors(
-                backgroundColor = RecordRed,
+                backgroundColor = ClinicalRed,
                 contentColor = Color.White
             )
         ) {
@@ -298,20 +331,20 @@ private fun RecordingScreen(
 
 @Composable
 private fun AudioLevelBars(level: Float) {
-    val factors = listOf(0.4f, 0.75f, 1.0f, 0.7f, 0.45f)
+    val factors = listOf(0.32f, 0.58f, 0.85f, 1.0f, 0.85f, 0.58f, 0.32f)
     Row(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.height(18.dp)
+        modifier = Modifier.height(20.dp)
     ) {
         factors.forEach { factor ->
-            val barHeight = (4f + (14f * level * factor)).dp
+            val barHeight = (4f + (16f * level * factor)).dp
             Box(
                 modifier = Modifier
-                    .width(4.dp)
+                    .width(3.5.dp)
                     .height(barHeight)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(EmeraldAccent)
+                    .background(ClinicalTeal)
             )
         }
     }
@@ -326,24 +359,35 @@ private fun ConfirmStopScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 18.dp),
+            .padding(horizontal = 18.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceEvenly
     ) {
-        Text(
-            text = "Consulta ${formatDurationMmSs(elapsedSeconds)}",
-            color = TextPrimary,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = "Encerrar consulta?",
+                color = ClinicalTextMuted,
+                fontSize = 11.sp
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = formatDurationMmSs(elapsedSeconds),
+                style = TextStyle(
+                    color = ClinicalTextPrimary,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFeatureSettings = "tnum"
+                ),
+                textAlign = TextAlign.Center
+            )
+        }
 
         Chip(
             onClick = onConfirmFinish,
             modifier = Modifier.fillMaxWidth(),
             colors = ChipDefaults.chipColors(
-                backgroundColor = EmeraldAccent,
-                contentColor = BgDark
+                backgroundColor = ClinicalTeal,
+                contentColor = ClinicalBg
             ),
             icon = {
                 Icon(
@@ -364,13 +408,16 @@ private fun ConfirmStopScreen(
         Chip(
             onClick = onDiscard,
             modifier = Modifier.fillMaxWidth(),
+            border = ChipDefaults.chipBorder(
+                borderStroke = BorderStroke(1.dp, ClinicalBorder)
+            ),
             colors = ChipDefaults.chipColors(
-                backgroundColor = CardDark,
-                contentColor = RecordRed
+                backgroundColor = ClinicalSurface,
+                contentColor = ClinicalRed
             ),
             icon = {
                 Icon(
-                    imageVector = Icons.Rounded.Delete,
+                    imageVector = Icons.Rounded.DeleteOutline,
                     contentDescription = "Descartar",
                     modifier = Modifier.size(18.dp)
                 )
@@ -397,16 +444,17 @@ private fun QueueDetailsScreen(
     ScalingLazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         item {
             Text(
                 text = "Fila de Envio",
-                color = TextPrimary,
-                fontSize = 14.sp,
+                color = ClinicalTextPrimary,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)
             )
         }
 
@@ -414,9 +462,12 @@ private fun QueueDetailsScreen(
             Chip(
                 onClick = onToggleOfflineSim,
                 modifier = Modifier.fillMaxWidth(),
+                border = ChipDefaults.chipBorder(
+                    borderStroke = BorderStroke(1.dp, ClinicalBorder)
+                ),
                 colors = ChipDefaults.chipColors(
-                    backgroundColor = CardDark,
-                    contentColor = if (simulatedOffline) OfflineAmber else EmeraldAccent
+                    backgroundColor = ClinicalSurface,
+                    contentColor = if (simulatedOffline) ClinicalAmber else ClinicalTeal
                 ),
                 icon = {
                     Icon(
@@ -427,7 +478,7 @@ private fun QueueDetailsScreen(
                 },
                 label = {
                     Text(
-                        text = if (simulatedOffline) "Modo Offline (Teste)" else "Rede Ativa",
+                        text = if (simulatedOffline) "Offline (Simulação)" else "Conexão Ativa",
                         fontSize = 11.sp
                     )
                 }
@@ -437,26 +488,29 @@ private fun QueueDetailsScreen(
         items(state.pendingItems) { item ->
             val statusText = when (item.status) {
                 PendingItemStatus.WAITING_UPLOAD -> "Aguardando envio"
-                PendingItemStatus.UPLOADING -> "Enviando..."
-                PendingItemStatus.VERIFYING_INTEGRITY -> "Validando..."
+                PendingItemStatus.UPLOADING -> "Enviando áudio..."
+                PendingItemStatus.VERIFYING_INTEGRITY -> "Validando entrega..."
             }
+            val sizeKb = (item.sizeBytes / 1024L).coerceAtLeast(1L)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(CardDark)
+                    .background(ClinicalSurface)
+                    .border(1.dp, ClinicalBorder, RoundedCornerShape(12.dp))
                     .padding(10.dp)
             ) {
                 Text(
-                    text = "${item.startedAtLabel} • ${formatDurationMmSs(item.durationSeconds)}",
-                    color = TextPrimary,
-                    fontSize = 12.sp,
+                    text = "${item.startedAtLabel} • ${formatDurationMmSs(item.durationSeconds)} • ${sizeKb}KB",
+                    color = ClinicalTextPrimary,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = statusText,
-                    color = OfflineAmber,
-                    fontSize = 11.sp
+                    color = ClinicalAmber,
+                    fontSize = 10.sp
                 )
             }
         }
@@ -467,12 +521,12 @@ private fun QueueDetailsScreen(
                     onClick = onRetrySync,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ChipDefaults.chipColors(
-                        backgroundColor = EmeraldAccent,
-                        contentColor = BgDark
+                        backgroundColor = ClinicalTeal,
+                        contentColor = ClinicalBg
                     ),
                     label = {
                         Text(
-                            text = "Enviar Agora",
+                            text = "Sincronizar Agora",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -485,9 +539,12 @@ private fun QueueDetailsScreen(
             Chip(
                 onClick = onBack,
                 modifier = Modifier.fillMaxWidth(),
+                border = ChipDefaults.chipBorder(
+                    borderStroke = BorderStroke(1.dp, ClinicalBorder)
+                ),
                 colors = ChipDefaults.chipColors(
-                    backgroundColor = CardDark,
-                    contentColor = TextPrimary
+                    backgroundColor = ClinicalSurface,
+                    contentColor = ClinicalTextPrimary
                 ),
                 label = {
                     Text(
